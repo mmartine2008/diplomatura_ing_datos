@@ -1,0 +1,46 @@
+Ejercicio
+Selecciona un escenario. Para cada etapa del ciclo de vida:
+
+a) Como se gestiona el dato
+b) Qué riesgo existe si no se gestiona
+c) Qué herramienta o práctica recomendaria ?
+
+Escenario elegido:
+
+* Sistema de evaluación de riesgo crediticio
+Una entidad implementa scoring automatizado con datos de múltiples fuentes
+(bureau, transaccional, comportamental). Los modelos se actualizan mensualmente.
+Variable clave: perfil crediticio de un solicitante
+
+Etapas del ciclo de vida:
+
+1. Generación y 2. Recolección
+    a. Los datos llegan de la fuente sin procesar (RAW, crudos), por una API. Se averigua el origen y la autorizacion para utilizarlos.
+    b. - Apercibimiento. - Suspensión de la base de datos. - Multas económicas. - Clausura o cancelación del archivo, registro o banco de datos.
+    c. Implementar un formulario de consentimiento para la utilizacion de los datos.
+
+3. Procesamiento
+    a. El dato se almacena transformado, con registro de modificaciones (antes y despues)
+    b. El riesgo seria perder el valor original y no saber quien o porque lo modificó
+    c. Alguna herramienta de ETL o Python
+
+4. Almacenamiento
+    a. Se calcula el Score crediticio, de forma trazable y explicable
+    b. El riesgo es el de no disponer de esta información
+    c. Base de datos
+
+5. Mantenimiento
+    a. Mucho: Control de roles de acceso, Inventario de datos. Auditoria de accesos. Existencia de politicas de backups, y restauraciones probadas. Plan de continuidad para sistemas criticos. Sistemas de alerta proactivas para detectar deterioro de los datos. Gestion de deuda tecnica, transformaciones no documentadas.
+    b. Deterioro de la calidad de la información, Falta de disponibilidad, suspensión de procesos
+    c. Herramientas de auditoria, como registro en logs de actividad, y documentacion tipo Wiki
+
+6. Uso
+    a. Implementación de un DataWharehouse
+    b. Datos inconsistentes
+    c. Herramienta de DataWharehouse, Olap, tableros
+
+7. Archivo y Eliminación
+    a. Se necesitaría un flujo de autorización, y un backup o almacenamiento diferenciado.
+    b. Violación de la ley 25.326 y demas riesgos para la organización
+    c. DBAN, Servicios cloud de purging
+
