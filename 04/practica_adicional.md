@@ -11,3 +11,49 @@ Explique con sus propias palabras qué significa afirmar que la calidad de datos
 1. Desiciones financieras erróneas
 2. perdida de confianza en el departamento de tecnología
 3. Reprocesamiento y corrección de los datos, en los equipos tecnológicos
+
+## Ejercicio 03 Mapeo de Componentes del Pipeline [Diseño End-to-End]
+Una clínica médica desea automatizar el procesamiento de sus encuestas diarias de satisfacción enviadas por correo electrónico en formato CSV para visualizarlas en un tablero directivo sin gastar en licencias de software. Diseñe la arquitectura de 4 etapas (Fuente, Ingesta/Procesamiento, Almacenamiento y Consumo) especificando qué herramienta utilizaría en cada paso.
+
+**Rta.**:
+
+1. *Fuente*: El archivo CSV se sube con fecha y hora a una carpeta de Google Drive (DataLake).
+2. *Ingesta/Procesamiento*: Una agenda de Google Notebook, lee el archivo, lo limpia, lo normaliza, completa y elimina nulos y duplicados. Genera un nuevo archivo purificado y listo para importar.
+3. *Almacenamiento*: Se utiliza Google Cloud Storage para almacenar el CSV limpio
+4. *Consumo*: Los datos actualizados y saneados se exploran con Google Looker Studio.
+
+## Ejercicio 05 Configuración Inicial del Cuaderno [Código Python]
+Escriba el bloque de código Python correspondiente al Paso 0 de un notebook en Google Colab que importe las librerías pandas, numpy, matplotlib.pyplot, seaborn y warnings, suprima las advertencias innecesarias en consola y confirme por pantalla que el entorno está listo.
+
+```python
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import warnings, os, re
+```
+## Ejercicio 06 Uso Estratégico de Celdas Markdown [Documentación Técnica]
+Explique cuál es la diferencia estructural entre un archivo de script tradicional (**.py**) y un cuaderno interactivo (**.ipynb**), detallando por qué intercalar celdas de Markdown entre bloques de código mejora la mantenibilidad y auditoría de un pipeline de ingeniería.
+
+**Rta.:** Un archivo .py contiene únicamente instrucciones ejecutables. Por otro lado un cuaderno interactivo .ipynb organiza el trabajo en bloques independientes denominados celdas. Estas celdas pueden ser bloques de codigo Python o celdas de texto formato MarkDown. La utilización de este tipo último de celdas permite documentar cada etapa del pipeline dentro del mismo cuaderno facilitando la auditoría y el mantenimiento futuro por parte de otros miembros del equipo.
+
+## Ejercicio 07 Inmutabilidad de la Capa Cruda (Raw Data) [Ingesta Segura]
+Analice el siguiente fragmento de código escrito por un analista junior. Identifique el error metodológico respecto a la preservación de los datos originales y reescriba el código aplicando las buenas prácticas de inmutabilidad vistas en el Bloque 2.
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+df = pd.read_csv('/content/drive/MyDrive/datos/ventas_2026.csv')
+df = df.dropna() # Modificación directa sobre la única referencia en memoria
+```
+Una regla de oro en la Ingeniería de Datos es jamás sobreescribir el archivo original durante la ingesta. Al leer el CSV, lo almacenamos en una variable dedicada (por ejemplo, df_raw) para conservar una copia intacta de referencia y trabajamos las transformaciones sobre una copia activa (df). Es importante mantener intacta la capa original de datos. Si solo guardamos la capa transformada y luego descubrimos que habia algo mal en la logica de los datos, no podriamos volver a aplicar el proceso sobre los datos iniciales.
+
+Lo correcto hubiera sido realizar una copia de los datos en otro elemento:
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+df = pd.read_csv('/content/drive/MyDrive/datos/ventas_2026.csv')
+df_original = df.copy() # Crea una copia sin modificaciones
+df = df.dropna() 
+```
+
