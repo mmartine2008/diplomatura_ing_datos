@@ -57,3 +57,9 @@ df_original = df.copy() # Crea una copia sin modificaciones
 df = df.dropna() 
 ```
 
+## Ejercicio 08 Interpretación de Tipos Inferidos (Dtypes) [Diagnóstico Estructural]
+Al ejecutar df.info() sobre una tabla de 100.000 transacciones, observa que la columna 'unit_price' figura con tipo de dato 'object' en lugar de 'float64', y que 'transaction_status' tiene 100.000 valores no nulos, pero al ejecutar value_counts(dropna=False) aparecen 'Completed', 'complete', 'completed' y 'NAN'. Diagnostique qué está ocurriendo en ambas columnas.
+
+** Rta.: ** 
+1. En la columna 'unit_price' seguramente tenga caracteres de tipo '$' que transforman el valor en un objeto o un tipo String. Aplicar técnica de *Limpieza Monetaria y Reglas de Negocio sobre Valores Negativos*.
+2. En la columna 'transaction_status' aparece la misma descripcion escrita de distintas formas. Se debe aplicar una técnica de *Tratamiento de Textos y Reducción de Dispersión Categórica*. 
