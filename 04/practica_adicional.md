@@ -62,4 +62,49 @@ Al ejecutar df.info() sobre una tabla de 100.000 transacciones, observa que la c
 
 ** Rta.: ** 
 1. En la columna 'unit_price' seguramente tenga caracteres de tipo '$' que transforman el valor en un objeto o un tipo String. Aplicar técnica de *Limpieza Monetaria y Reglas de Negocio sobre Valores Negativos*.
-2. En la columna 'transaction_status' aparece la misma descripcion escrita de distintas formas. Se debe aplicar una técnica de *Tratamiento de Textos y Reducción de Dispersión Categórica*. 
+2. En la columna 'transaction_status' aparece la misma descripcion escrita de distintas formas. Se debe aplicar una técnica de *Tratamiento de Textos y Reducción de Dispersión Categórica*.
+
+
+## Ejercicio 09 Normalización de Metadatos a Snake Case [Código Python]
+Un DataFrame cargado desde un sistema CRM posee los siguientes nombres de columnas: ['Transaction ID ', 'Customer Name', 'Payment Method ', 'Total Amount']. Escriba una instrucción vectorizada en Pandas que limpie los espacios en los extremos, convierta todo a minúsculas y reemplace los espacios intermedios por guiones bajos (snake_case).
+
+```python
+df.columns = (df.columns
+              .str.strip()
+              .str.lower()
+              .str.replace(' ', '_', regex=False))
+```
+
+## Ejercicio 10 Filas Completas vs. Clave Primaria [Gestión de Duplicados]
+Explique la diferencia exacta en el comportamiento y en el resultado de ejecutar df.drop_duplicates() frente a ejecutar df.drop_duplicates(subset=['transaction_id']). ¿Por qué en el dataset de la clase el primer comando eliminó solo 194 filas mientras que el segundo eliminó cerca de 6.000?
+
+**Rta.:** En el primer caso, solo elimina una fila, si todos los valores del registro se encuentran repetidos. En el segundo caso, solo elimina si la transaction_id esta repetida. En el caso de ejemplo, quiere decir que solo 194 filas, coincide todo (clave primaria y resto de los datos), mientras que 6000 filas tenian la misma clave primaria. 
+
+## Ejercicio 11 Depuración en Tablas de Historial de Estados [Reglas de Negocio]
+Suponga que ingiere datos de una tabla de auditoría donde cada vez que un pedido cambia de estado se inserta una nueva fila con el mismo 'order_id' y una columna 'updated_at'. Se observan dos filas para el pedido ORD-500: la primera con estado 'Pending' a las 10:00 AM y la segunda con estado 'Completed' a las 10:05 AM. Escriba la secuencia de código en Pandas para conservar únicamente el estado final vigente.
+
+(1) primero estandariza los textos de estado y método de pago; 
+(2) establece una jerarquía de estados donde 'Completed' prevalece sobre 'Pending';
+(3) ejecuta df.drop_duplicates
+
+```python
+    prioridad = {
+        'Pending': 1,
+        'Completed': 2
+    }
+    
+    df['prioridad'] = df['status'].map(prioridad)
+
+    df = df.sort_values(
+        by=['order_id', 'prioridad'],
+        ascending=[True, False]
+    )
+    df = df.drop_duplicates(subset=['order_id'], keep='first')
+
+    # Remove auxiliary column
+    df = df.drop(columns=['prioridad'])
+
+    # Reset index
+    df = df.reset_index(drop=True)
+
+```
