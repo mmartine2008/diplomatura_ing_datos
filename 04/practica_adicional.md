@@ -37,6 +37,7 @@ Explique cuál es la diferencia estructural entre un archivo de script tradicion
 
 **Rta.:** Un archivo .py contiene únicamente instrucciones ejecutables. Por otro lado un cuaderno interactivo .ipynb organiza el trabajo en bloques independientes denominados celdas. Estas celdas pueden ser bloques de codigo Python o celdas de texto formato MarkDown. La utilización de este tipo último de celdas permite documentar cada etapa del pipeline dentro del mismo cuaderno facilitando la auditoría y el mantenimiento futuro por parte de otros miembros del equipo.
 
+# Sección 2 Ingesta, Diagnóstico Inicial y Estandarización Estructural (Bloque 2)
 ## Ejercicio 07 Inmutabilidad de la Capa Cruda (Raw Data) [Ingesta Segura]
 Analice el siguiente fragmento de código escrito por un analista junior. Identifique el error metodológico respecto a la preservación de los datos originales y reescriba el código aplicando las buenas prácticas de inmutabilidad vistas en el Bloque 2.
 
@@ -83,9 +84,9 @@ Explique la diferencia exacta en el comportamiento y en el resultado de ejecutar
 ## Ejercicio 11 Depuración en Tablas de Historial de Estados [Reglas de Negocio]
 Suponga que ingiere datos de una tabla de auditoría donde cada vez que un pedido cambia de estado se inserta una nueva fila con el mismo 'order_id' y una columna 'updated_at'. Se observan dos filas para el pedido ORD-500: la primera con estado 'Pending' a las 10:00 AM y la segunda con estado 'Completed' a las 10:05 AM. Escriba la secuencia de código en Pandas para conservar únicamente el estado final vigente.
 
-(1) primero estandariza los textos de estado y método de pago; 
-(2) establece una jerarquía de estados donde 'Completed' prevalece sobre 'Pending';
-(3) ejecuta df.drop_duplicates
+* (1) primero estandariza los textos de estado y método de pago; 
+* (2) establece una jerarquía de estados donde 'Completed' prevalece sobre 'Pending';
+* (3) ejecuta df.drop_duplicates
 
 ```python
     prioridad = {
@@ -108,3 +109,24 @@ Suponga que ingiere datos de una tabla de auditoría donde cada vez que un pedid
     df = df.reset_index(drop=True)
 
 ```
+
+## Ejercicio 12 Riesgo de Agrupar Nulos en Claves Primarias [Auditoría de Código]
+Si una columna 'transaction_id' contiene 4.500 registros con valor nulo (NaN) y ejecutamos directamente df.drop_duplicates(subset=['transaction_id']), ¿qué hará Pandas con esos 4.500 registros? Explique el riesgo de pérdida de información y cómo evitarlo.
+
+**Rta.:** 
+En un proceso de ingesta de datos (ETL/ELT), esto representa un riesgo importante de pérdida de información válida. 
+Que dos registros tengan transaction_id = NaN no significa que representen la misma transacción. El identificador ausente no permite determinar si son duplicados.
+
+En este caso, Pandas, va a dejar un solo registro, el primero que tenga NaN, y borrará el resto.
+
+# Sección 3 Limpieza Profunda, Outliers y Feature Engineering (Bloque 3)
+## Ejercicio 13 Coerción de Fechas Imposibles [Saneamiento Temporal]
+
+En una columna de fechas aparecen registros como '2026-02-30' (30 de febrero) y textos mal formateados. Escriba la línea de código con pd.to_datetime() necesaria para transformar la columna 'transaction_date' sin que el script se detenga por error, y explique en qué se convierten las fechas inválidas.
+
+**Rta.:** 
+```python
+df['transaction_date'] = pd.to_datetime(df['transaction_date'], errors='coerce')
+```
+La función pd.to_datetime() se encarga de analizar la cadena de texto y convertirla en un objeto temporal estandarizado. Sin embargo, si encuentra una fecha imposible, el comportamiento por defecto consiste en detener la ejecución y arrojar un error crítico. Para evitar que un único registro corrupto aborte todo el pipeline, empleamos el parámetro errors='coerce'. Esta instrucción obliga a Pandas a transformar cualquier fecha irreconocible en un valor nulo temporal nativo (NaT — Not a Time), permitiéndonos aislar y cuantificar exactamente cuántos registros inválidos existen en el lote.
+
